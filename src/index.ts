@@ -442,7 +442,10 @@ const _WebRTC = or(
  */
 export const WebRTC = fmt(_WebRTC)
 
+const _HTTP3 = and(value(CODE_UDP), code(CODE_QUIC_V1), code(CODE_HTTP))
+
 const _HTTP = and(_IP_OR_DOMAIN, or(
+  _HTTP3,
   and(value(CODE_TCP, '80')),
   and(value(CODE_TCP), code(CODE_HTTP)),
   code(CODE_HTTP)
@@ -464,11 +467,11 @@ const _HTTP = and(_IP_OR_DOMAIN, or(
 export const HTTP = fmt(_HTTP)
 
 const _HTTPS = and(_IP_OR_DOMAIN, or(
+  _HTTP3,
   and(value(CODE_TCP, '443')),
   and(value(CODE_TCP, '443'), code(CODE_HTTP)),
   and(value(CODE_TCP), code(CODE_HTTPS)),
-  and(value(CODE_TCP), code(CODE_TLS), code(CODE_HTTP)),
-  and(code(CODE_TLS), code(CODE_HTTP)),
+  and(optional(value(CODE_TCP)), code(CODE_TLS), optional(value(CODE_SNI)), code(CODE_HTTP)),
   code(CODE_TLS),
   code(CODE_HTTPS)
 ), optional(value(CODE_HTTP_PATH)), optional(value(CODE_P2P))
@@ -481,9 +484,11 @@ const _HTTPS = and(_IP_OR_DOMAIN, or(
  *
  * ```ts
  * import { multiaddr } from '@multiformats/multiaddr'
- * import { HTTP } from '@multiformats/multiaddr-matcher'
+ * import { HTTPS } from '@multiformats/multiaddr-matcher'
  *
- * HTTP.matches(multiaddr('/dns/example.org/tls/http')) // true
+ * HTTPS.matches(multiaddr('/dns/example.org/tls/http')) // true
+ * HTTPS.exactMatch(multiaddr('/ip4/1.2.3.4/tcp/8443/tls/sni/example.org/http')) // true
+ * HTTPS.exactMatch(multiaddr('/ip4/1.2.3.4/udp/50781/quic-v1/http')) // true
  * ```
  */
 export const HTTPS = fmt(_HTTPS)

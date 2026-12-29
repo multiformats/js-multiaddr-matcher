@@ -329,7 +329,13 @@ describe('multiaddr matcher', () => {
     '/unix/var%2Flog'
   ]
 
+  const http3 = [
+    '/ip4/1.2.3.4/udp/50781/quic-v1/http',
+    '/dns/example.org/udp/443/quic-v1/http/http-path/api'
+  ]
+
   const exactHTTP = [
+    ...http3,
     '/ip4/0.0.0.0/tcp/80/http',
     '/ip6/fc00::/tcp/80/http',
     '/dns4/example.org/tcp/80/http',
@@ -353,10 +359,15 @@ describe('multiaddr matcher', () => {
   const badHTTP = [
     null,
     undefined,
+    '/ip4/1.2.3.4/udp/50781/quic-v1',
     '/ip4/0.0.0.0/udp/80/http'
   ]
 
   const exactHTTPS = [
+    ...http3,
+    '/dns/example.org/tcp/443/tls/sni/example.org/http',
+    '/ip4/1.2.3.4/tcp/8443/tls/sni/example.org/http/http-path/api',
+    '/dns/example.org/tls/sni/example.org/http',
     '/ip4/0.0.0.0/tcp/0/https',
     '/ip6/fc00::/tcp/0/https',
     '/dns4/example.org/tcp/80/https',
@@ -382,6 +393,10 @@ describe('multiaddr matcher', () => {
   const badHTTPS = [
     null,
     undefined,
+    '/ip4/1.2.3.4/tcp/8443/sni/example.org/http',
+    '/ip4/1.2.3.4/tcp/8443/tls/sni/example.org/ws',
+    '/ip4/1.2.3.4/udp/50781/quic-v1',
+    '/ip4/1.2.3.4/udp/50781/quic/http',
     '/ip4/0.0.0.0/udp/80/http'
   ]
 
